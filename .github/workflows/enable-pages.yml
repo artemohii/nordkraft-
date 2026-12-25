@@ -18,22 +18,36 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
+          set +e
           repo="${GITHUB_REPOSITORY}"
-          if gh api "repos/${repo}/pages" >/tmp/pages.json 2>/tmp/pages.err; then
-            echo "Pages already exists:"
-            cat /tmp/pages.json
-            gh api --method PUT "repos/${repo}/pages" \
-              -f "build_type=legacy" \
-              -f "source[branch]=main" \
-              -f "source[path]=/"
-          else
-            echo "Pages not enabled yet:"
-            cat /tmp/pages.err || true
-            gh api --method POST "repos/${repo}/pages" \
-              -f "build_type=legacy" \
-              -f "source[branch]=main" \
-              -f "source[path]=/"
+
+          get_out=$(gh api --include "repos/${repo}/pages" 2>&1)
+          get_status=$?
+          printf '%s\n' "$get_out"
+
+          post_out=$(gh api --include --method POST "repos/${repo}/pages" \
+            -f "build_type=legacy" \
+            -f "source[branch]=main" \
+            -f "source[path]=/" 2>&1)
+          post_status=$?
+          printf '%s\n' "$post_out"
+
+          put_out=$(gh api --include --method PUT "repos/${repo}/pages" \
+            -f "build_type=legacy" \
+            -f "source[branch]=main" \
+            -f "source[path]=/" 2>&1)
+          put_status=$?
+          printf '%s\n' "$put_out"
+
+          clip() {
+            printf '%s' "$1" | tr '\n' ' ' | cut -c1-400
+          }
+
+          msg="GET exit ${get_status}: $(clip "$get_out") || POST exit ${post_status}: $(clip "$post_out") || PUT exit ${put_status}: $(clip "$put_out")"
+          echo "::error title=Pages enable failed::${msg}"
+
+          if [ "$post_status" -eq 0 ] || [ "$put_status" -eq 0 ]; then
+            gh api "repos/${repo}/pages"
+            exit 0
           fi
-          echo "Pages config after enable:"
-          gh api "repos/${repo}/pages"
+          exit 1
