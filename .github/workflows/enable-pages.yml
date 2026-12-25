@@ -18,36 +18,55 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set +e
-          repo="${GITHUB_REPOSITORY}"
+          python3 - <<'PY'
+          import json, os, urllib.error, urllib.request
 
-          get_out=$(gh api --include "repos/${repo}/pages" 2>&1)
-          get_status=$?
-          printf '%s\n' "$get_out"
+          repo = os.environ["GITHUB_REPOSITORY"]
+          token = os.environ["GH_TOKEN"]
 
-          post_out=$(gh api --include --method POST "repos/${repo}/pages" \
-            -f "build_type=legacy" \
-            -f "source[branch]=main" \
-            -f "source[path]=/" 2>&1)
-          post_status=$?
-          printf '%s\n' "$post_out"
+          def call(method, payload=None):
+              data = None if payload is None else json.dumps(payload).encode()
+              req = urllib.request.Request(
+                  f"https://api.github.com/repos/{repo}/pages",
+                  data=data,
+                  method=method,
+                  headers={
+                      "Authorization": f"Bearer {token}",
+                      "Accept": "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                      "Content-Type": "application/json",
+                      "User-Agent": "nordkraft-pages-enable",
+                  },
+              )
+              try:
+                  with urllib.request.urlopen(req) as resp:
+                      body = resp.read().decode()
+                      return resp.status, body
+              except urllib.error.HTTPError as err:
+                  return err.code, err.read().decode()
 
-          put_out=$(gh api --include --method PUT "repos/${repo}/pages" \
-            -f "build_type=legacy" \
-            -f "source[branch]=main" \
-            -f "source[path]=/" 2>&1)
-          put_status=$?
-          printf '%s\n' "$put_out"
+          def summarize(status, body):
+              try:
+                  parsed = json.loads(body)
+                  message = parsed.get("message", body)
+              except Exception:
+                  message = body
+              text = f"{status} {message}".replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              return text[:300]
 
-          clip() {
-            printf '%s' "$1" | tr '\n' ' ' | cut -c1-400
-          }
+          get_status, get_body = call("GET")
+          post_status, post_body = call("POST", {"build_type": "legacy", "source": {"branch": "main", "path": "/"}})
+          put_status, put_body = call("PUT", {"build_type": "legacy", "source": {"branch": "main", "path": "/"}})
 
-          msg="GET exit ${get_status}: $(clip "$get_out") || POST exit ${post_status}: $(clip "$post_out") || PUT exit ${put_status}: $(clip "$put_out")"
-          echo "::error title=Pages enable failed::${msg}"
+          print(f"GET {get_status} {get_body}")
+          print(f"POST {post_status} {post_body}")
+          print(f"PUT {put_status} {put_body}")
 
-          if [ "$post_status" -eq 0 ] || [ "$put_status" -eq 0 ]; then
-            gh api "repos/${repo}/pages"
-            exit 0
-          fi
-          exit 1
+          print(f"::error title=Pages GET::{summarize(get_status, get_body)}")
+          print(f"::error title=Pages POST::{summarize(post_status, post_body)}")
+          print(f"::error title=Pages PUT::{summarize(put_status, put_body)}")
+
+          if post_status in (201, 204) or put_status in (201, 204):
+              raise SystemExit(0)
+          raise SystemExit(1)
+          PY
