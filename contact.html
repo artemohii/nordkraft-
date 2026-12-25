@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+  (function () {
+    var path = location.pathname;
+    var base;
+    var project = path.match(/^(.*\/nordkraft-)(?:\/|$)/);
+    if (project) base = project[1] + "/";
+    else if (path.slice(-1) === "/") base = path;
+    else base = path.replace(/[^/]*$/, "") || "/";
+    document.write('<base href="' + base + '">');
+  })();
+  </script>
+  <title>Kontakt | NORDKRAFT</title>
+  <meta name="description" content="Skontaktuj się z NORDKRAFT. Formularz jest wersją demonstracyjną i nie wysyła jeszcze zgłoszeń.">
+  <link rel="icon" href="assets/logo/nordkraft-logo.jpg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="contact">
+
+  <a class="skip" href="#main" data-i18n="skip">Przejdź do treści</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/logo/nordkraft-logo.jpg" alt="NORDKRAFT Recruiting">
+      </a>
+      <div class="nav-panel" id="site-nav">
+        <nav class="nav" aria-label="Główne" data-i18n-aria="navMain">
+          <a href="index.html" data-i18n="navHome">Start</a>
+          <a href="about.html" data-i18n="navAbout">O nas</a>
+          <a href="vacancies.html" data-i18n="navVacancies">Oferty</a>
+          <a href="why-us.html" data-i18n="navWhy">Dlaczego my</a>
+          <a href="how-it-works.html" data-i18n="navHow">Jak to działa</a>
+          <a href="contact.html" data-i18n="navContact" aria-current="page">Kontakt</a>
+          <a href="privacy.html" data-i18n="footerPrivacy">Polityka prywatności</a>
+        </nav>
+        
+        
+      </div>
+      <div class="lang" role="group" data-i18n-aria="langLabel" aria-label="Język">
+          <button type="button" data-lang="pl" aria-pressed="true">PL</button>
+          <button type="button" data-lang="de" aria-pressed="false">DE</button>
+          <button type="button" data-lang="ua" aria-pressed="false">UA</button>
+        </div>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-i18n-aria="menu" aria-label="Menu">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+  <main id="main">
+
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="kicker" data-i18n="contactKicker">Kontakt</p>
+        <h1 data-i18n="contactTitle">Napisz lub zadzwoń</h1>
+        <p class="lead" data-i18n="contactLead">Dane kontaktowe poniżej są przygotowane do łatwej podmiany. Adres i telefon to dane demonstracyjne.</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap split">
+        <form class="form-card" id="apply-form" novalidate >
+          <h2 data-i18n="formTitle">Formularz zgłoszeniowy</h2>
+          <p data-i18n="formLead">Wypełnij pola. Walidacja działa w przeglądarce. Formularz nie jest jeszcze połączony z serwerem.</p>
+          <div class="notice" id="form-notice" hidden tabindex="-1"></div>
+          <div class="form-grid">
+            <label class="full"><span data-i18n="name">Imię i nazwisko</span>
+              <input id="field-name" name="name" autocomplete="name" required>
+              <span class="field-error" id="field-name-error"></span>
+            </label>
+            <label><span data-i18n="phone">Telefon</span>
+              <input id="field-phone" name="phone" type="tel" autocomplete="tel" required>
+              <span class="field-error" id="field-phone-error"></span>
+            </label>
+            <label><span data-i18n="email">E-mail</span>
+              <input id="field-email" name="email" type="email" autocomplete="email" required>
+              <span class="field-error" id="field-email-error"></span>
+            </label>
+            <label><span data-i18n="vacancy">Interesująca oferta</span>
+              <select id="field-vacancy" name="vacancy" required></select>
+              <span class="field-error" id="field-vacancy-error"></span>
+            </label>
+            <label><span data-i18n="country">Kraj zatrudnienia</span>
+              <select id="field-country" name="country" required></select>
+              <span class="field-error" id="field-country-error"></span>
+            </label>
+            <label class="full"><span data-i18n="preferredLang">Preferowany język</span>
+              <select id="field-lang" name="lang" required></select>
+              <span class="field-error" id="field-lang-error"></span>
+            </label>
+            <label class="full"><span data-i18n="message">Wiadomość</span>
+              <textarea id="field-message" name="message" required></textarea>
+              <span class="field-error" id="field-message-error"></span>
+            </label>
+            <div class="full">
+              <label class="check">
+                <input id="field-consent" name="consent" type="checkbox" required>
+                <span data-i18n="consent">Wyrażam zgodę na przetwarzanie danych osobowych zgodnie z polityką prywatności</span>
+              </label>
+              <p class="consent-link"><a href="privacy.html" data-i18n="privacyLink">polityką prywatności</a> <span data-i18n="consentEnd">(RODO / GDPR).</span></p>
+              <span class="field-error" id="field-consent-error"></span>
+            </div>
+            <div class="full">
+              <button class="btn btn-primary" type="submit" data-i18n="submit">Wyślij zgłoszenie</button>
+            </div>
+          </div>
+        </form>
+        <div class="contact-card">
+          <h2 data-i18n="companyLabel">Firma</h2>
+          <p>NORDKRAFT</p>
+          <h3 data-i18n="phoneLabel">Telefon</h3>
+          <p><a data-config="phone" data-tel href="tel:+48XXXXXXXXX">+48 XXX XXX XXX</a></p>
+          <h3 data-i18n="emailLabel">E-mail</h3>
+          <p><a data-config="email" data-mailto href="mailto:kontakt@nordkraft.pl">kontakt@nordkraft.pl</a></p>
+          <h3 data-i18n="addressLabel">Adres</h3>
+          <p><span data-config="address">Warszawa, Polska</span></p>
+          <p class="badge" data-i18n="addressDemo">Adres demonstracyjny</p>
+          <div class="actions">
+            <a class="btn btn-primary" data-tel href="tel:+48XXXXXXXXX" data-i18n="call">Zadzwoń</a>
+            <a class="btn btn-outline" data-mailto href="mailto:kontakt@nordkraft.pl" data-i18n="write">Napisz do nas</a>
+            <button class="btn btn-outline" type="button" id="whatsapp-btn" data-i18n="whatsapp">Wyślij wiadomość WhatsApp</button>
+          </div>
+          <p class="notice" id="whatsapp-note" hidden></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="footer-logo" href="index.html">
+          <img src="assets/logo/nordkraft-logo.jpg" alt="NORDKRAFT Recruiting">
+        </a>
+        <p data-i18n="footerBlurb">NORDKRAFT pomaga znaleźć pracę w Niemczech i Europie. Wspieramy kandydatów na każdym etapie rekrutacji.</p>
+        <p data-i18n="photoNote">Zdjęcia przedstawiają pracę w magazynie, produkcji, logistyce i budownictwie. Nie są zdjęciami biura NORDKRAFT.</p>
+      </div>
+      <div>
+        <h2 data-i18n="footerNav">Nawigacja</h2>
+        <p><a href="index.html" data-i18n="navHome">Start</a></p>
+        <p><a href="about.html" data-i18n="navAbout">O nas</a></p>
+        <p><a href="vacancies.html" data-i18n="navVacancies">Oferty</a></p>
+        <p><a href="why-us.html" data-i18n="navWhy">Dlaczego my</a></p>
+        <p><a href="how-it-works.html" data-i18n="navHow">Jak to działa</a></p>
+        <p><a href="contact.html" data-i18n="navContact">Kontakt</a></p>
+      </div>
+      <div>
+        <h2 data-i18n="footerContact">Kontakt</h2>
+        <p>NORDKRAFT</p>
+        <p><a data-config="phone" data-tel href="tel:+48XXXXXXXXX">+48 XXX XXX XXX</a></p>
+        <p><a data-config="email" data-mailto href="mailto:kontakt@nordkraft.pl">kontakt@nordkraft.pl</a></p>
+        <p><span data-config="address">Warszawa, Polska</span> — <span data-i18n="addressDemo">Adres demonstracyjny</span></p>
+        <h2 data-i18n="footerLegal">Informacje</h2>
+        <p><a href="privacy.html" data-i18n="footerPrivacy">Polityka prywatności</a></p>
+        <p><a href="privacy.html" data-i18n="footerRodo">RODO / GDPR</a></p>
+        <div class="lang" role="group" data-i18n-aria="langLabel" aria-label="Język" style="margin-top:12px">
+          <button type="button" data-lang="pl" aria-pressed="true">PL</button>
+          <button type="button" data-lang="de" aria-pressed="false">DE</button>
+          <button type="button" data-lang="ua" aria-pressed="false">UA</button>
+        </div>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span data-i18n="copyright">Copyright © 2026 NORDKRAFT.</span>
+      <a href="privacy.html" data-i18n="footerPrivacy">Polityka prywatności</a>
+    </div>
+  </footer>
+  <script src="js/config.js"></script>
+  <script src="js/vacancies-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

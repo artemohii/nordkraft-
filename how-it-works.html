@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+  (function () {
+    var path = location.pathname;
+    var base;
+    var project = path.match(/^(.*\/nordkraft-)(?:\/|$)/);
+    if (project) base = project[1] + "/";
+    else if (path.slice(-1) === "/") base = path;
+    else base = path.replace(/[^/]*$/, "") || "/";
+    document.write('<base href="' + base + '">');
+  })();
+  </script>
+  <title>Jak to działa | NORDKRAFT</title>
+  <meta name="description" content="Cztery kroki: zgłoszenie, kontakt z rekruterem, dopasowanie oferty i rozpoczęcie pracy.">
+  <link rel="icon" href="assets/logo/nordkraft-logo.jpg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="how">
+
+  <a class="skip" href="#main" data-i18n="skip">Przejdź do treści</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/logo/nordkraft-logo.jpg" alt="NORDKRAFT Recruiting">
+      </a>
+      <div class="nav-panel" id="site-nav">
+        <nav class="nav" aria-label="Główne" data-i18n-aria="navMain">
+          <a href="index.html" data-i18n="navHome">Start</a>
+          <a href="about.html" data-i18n="navAbout">O nas</a>
+          <a href="vacancies.html" data-i18n="navVacancies">Oferty</a>
+          <a href="why-us.html" data-i18n="navWhy">Dlaczego my</a>
+          <a href="how-it-works.html" data-i18n="navHow" aria-current="page">Jak to działa</a>
+          <a href="contact.html" data-i18n="navContact">Kontakt</a>
+          <a href="privacy.html" data-i18n="footerPrivacy">Polityka prywatności</a>
+        </nav>
+        
+        
+      </div>
+      <div class="lang" role="group" data-i18n-aria="langLabel" aria-label="Język">
+          <button type="button" data-lang="pl" aria-pressed="true">PL</button>
+          <button type="button" data-lang="de" aria-pressed="false">DE</button>
+          <button type="button" data-lang="ua" aria-pressed="false">UA</button>
+        </div>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-i18n-aria="menu" aria-label="Menu">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+  <main id="main">
+
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="kicker" data-i18n="howKicker">Jak to działa</p>
+        <h1 data-i18n="howTitle">Od zgłoszenia do rozpoczęcia pracy</h1>
+        <p class="lead" data-i18n="howLead">Proces jest prosty i czytelny. Każdy krok można omówić z rekruterem.</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap">
+        <div class="steps">
+        <article class="step"><div class="num">1</div><h3 data-i18n="how1">Złożenie zgłoszenia</h3><p data-i18n="how1d">Kandydat wypełnia formularz albo kontaktuje się z nami bezpośrednio.</p></article>
+        <article class="step"><div class="num">2</div><h3 data-i18n="how2">Kontakt z rekruterem</h3><p data-i18n="how2d">Rozmawiamy o doświadczeniu, oczekiwaniach i gotowości do wyjazdu.</p></article>
+        <article class="step"><div class="num">3</div><h3 data-i18n="how3">Dopasowanie odpowiedniej oferty</h3><p data-i18n="how3d">Proponujemy kierunek, który odpowiada profilowi kandydata.</p></article>
+        <article class="step"><div class="num">4</div><h3 data-i18n="how4">Uzgodnienie warunków i rozpoczęcie pracy</h3><p data-i18n="how4d">Warunki są omawiane przed decyzją. Pracę zaczynamy dopiero po akceptacji.</p></article>
+</div>
+      </div>
+    </section>
+    <section class="section section-alt">
+      <div class="wrap split">
+        <div>
+          <h2 data-i18n="vacanciesTitle">Przykładowe oferty pracy</h2>
+          <p data-i18n="vacanciesLead">To katalog demonstracyjny. Każda karta jest oznaczona jako przykład i nie stanowi aktualnej oferty zatrudnienia.</p>
+          <p><a class="btn btn-primary" href="vacancies.html" data-i18n="btnOffers">Zobacz oferty pracy</a></p>
+        </div>
+        <img src="assets/images/logistics.jpg" alt="">
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="footer-logo" href="index.html">
+          <img src="assets/logo/nordkraft-logo.jpg" alt="NORDKRAFT Recruiting">
+        </a>
+        <p data-i18n="footerBlurb">NORDKRAFT pomaga znaleźć pracę w Niemczech i Europie. Wspieramy kandydatów na każdym etapie rekrutacji.</p>
+        <p data-i18n="photoNote">Zdjęcia przedstawiają pracę w magazynie, produkcji, logistyce i budownictwie. Nie są zdjęciami biura NORDKRAFT.</p>
+      </div>
+      <div>
+        <h2 data-i18n="footerNav">Nawigacja</h2>
+        <p><a href="index.html" data-i18n="navHome">Start</a></p>
+        <p><a href="about.html" data-i18n="navAbout">O nas</a></p>
+        <p><a href="vacancies.html" data-i18n="navVacancies">Oferty</a></p>
+        <p><a href="why-us.html" data-i18n="navWhy">Dlaczego my</a></p>
+        <p><a href="how-it-works.html" data-i18n="navHow">Jak to działa</a></p>
+        <p><a href="contact.html" data-i18n="navContact">Kontakt</a></p>
+      </div>
+      <div>
+        <h2 data-i18n="footerContact">Kontakt</h2>
+        <p>NORDKRAFT</p>
+        <p><a data-config="phone" data-tel href="tel:+48XXXXXXXXX">+48 XXX XXX XXX</a></p>
+        <p><a data-config="email" data-mailto href="mailto:kontakt@nordkraft.pl">kontakt@nordkraft.pl</a></p>
+        <p><span data-config="address">Warszawa, Polska</span> — <span data-i18n="addressDemo">Adres demonstracyjny</span></p>
+        <h2 data-i18n="footerLegal">Informacje</h2>
+        <p><a href="privacy.html" data-i18n="footerPrivacy">Polityka prywatności</a></p>
+        <p><a href="privacy.html" data-i18n="footerRodo">RODO / GDPR</a></p>
+        <div class="lang" role="group" data-i18n-aria="langLabel" aria-label="Język" style="margin-top:12px">
+          <button type="button" data-lang="pl" aria-pressed="true">PL</button>
+          <button type="button" data-lang="de" aria-pressed="false">DE</button>
+          <button type="button" data-lang="ua" aria-pressed="false">UA</button>
+        </div>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span data-i18n="copyright">Copyright © 2026 NORDKRAFT.</span>
+      <a href="privacy.html" data-i18n="footerPrivacy">Polityka prywatności</a>
+    </div>
+  </footer>
+  <script src="js/config.js"></script>
+  <script src="js/vacancies-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
