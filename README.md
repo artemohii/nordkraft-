@@ -2,23 +2,35 @@
 
 Static recruiting website for NORDKRAFT.
 
-GitHub Pages for the project repository is served under `/nordkraft-/`. All page, stylesheet, script, font, and image paths are relative, and `js/base.js` sets the document base so those paths keep working on that project URL.
+GitHub Pages serves this project at `https://artemohii.github.io/nordkraft-/`. Paths are relative. An inline script sets the document base so CSS, scripts, images, and page links keep working under `/nordkraft-/`.
 
 ## Languages
 
-Default language is Polish. German and Ukrainian switch without a page reload. The choice is stored in the browser.
+Default language is Polish. German and Ukrainian switch without a page reload. The choice is written to the URL as `?lang=pl`, `?lang=de`, or `?lang=ua`, and it is also stored in the browser.
 
 ## Replace later
 
-- Contact values: `js/config.js`
+- Contact values and the form endpoint: `js/config.js`
 - Vacancies: `js/vacancies-data.js` (keep `example: true` until a listing is a real opening)
 - Copy: `js/i18n.js`
 
-The contact form validates fields in the browser and does not send an application. The phone `+48 XXX XXX XXX` and the Warsaw address are demonstration data.
+## Contact form
+
+GitHub Pages cannot receive form posts. `formEndpoint` in `js/config.js` is empty, so a valid form shows that the application was not sent.
+
+To accept applications, provide an HTTPS endpoint that:
+
+- accepts a JSON `POST`
+- allows this site's origin in CORS, or is served from the same origin
+- returns a success status only after the application is stored or delivered
+
+Put that URL in `formEndpoint`. Do not put API keys or other secrets in this repository. Until the endpoint returns success, the page must not say that the application was sent.
+
+The phone `+48 XXX XXX XXX` and the Warsaw address are demonstration data. No legal registration number or data protection officer was provided.
 
 ## Local preview
 
-Open `index.html` through a static server so the scripts load from the same folder.
+Serve the repository root over HTTP, for example `python3 -m http.server 8080`, then open `http://localhost:8080/`.
 
 ## Photos
 

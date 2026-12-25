@@ -6,6 +6,11 @@ window.NK_CONFIG = {
   whatsappReady: false,
   addressDemo: true,
   year: 2026,
+  siteUrl: "https://artemohii.github.io/nordkraft-/",
+  // Leave empty until a real HTTPS form endpoint is provided.
+  // GitHub Pages cannot receive form posts. Do not put secrets here.
+  formEndpoint: "",
+  formMinSeconds: 3,
   address: {
     pl: "Warszawa, Polska",
     de: "Warschau, Polen",

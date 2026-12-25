@@ -4,12 +4,18 @@ window.NK_VACANCIES = [
     example: true,
     category: "warehouse",
     country: "de",
+    employmentType: "shift",
     image: "assets/images/warehouse-worker.jpg",
     title: { pl: "Pracownik magazynu", de: "Lagerarbeiter", ua: "Працівник складу" },
     description: {
       pl: "Przykładowa oferta dla osoby, która chce pracować przy przyjęciu, kompletacji i przygotowaniu towaru w magazynie.",
       de: "Beispielangebot für eine Person, die bei Wareneingang, Kommissionierung und Versandvorbereitung im Lager arbeiten möchte.",
       ua: "Приклад вакансії для людини, яка хоче працювати на прийманні, комплектації та підготовці товару на складі."
+    },
+    salary: {
+      pl: "Wynagrodzenie nie jest podane. To dane przykładowe, nie oferta.",
+      de: "Die Vergütung ist nicht angegeben. Das sind Beispieldaten, kein Angebot.",
+      ua: "Оплату не вказано. Це демонстраційні дані, а не пропозиція."
     },
     requirements: {
       pl: ["Gotowość do pracy zmianowej", "Dobra organizacja i dokładność", "Podstawowa znajomość języka mile widziana"],
@@ -27,12 +33,18 @@ window.NK_VACANCIES = [
     example: true,
     category: "production",
     country: "nl",
+    employmentType: "shift",
     image: "assets/images/production.jpg",
     title: { pl: "Pracownik produkcji", de: "Produktionsmitarbeiter", ua: "Працівник виробництва" },
     description: {
       pl: "Przykładowa oferta przy linii produkcyjnej: kontrola, montaż i utrzymanie porządku stanowiska.",
       de: "Beispielangebot an der Produktionslinie: Kontrolle, Montage und Ordnung am Arbeitsplatz.",
       ua: "Приклад вакансії на виробничій лінії: контроль, монтаж і порядок на робочому місці."
+    },
+    salary: {
+      pl: "Wynagrodzenie nie jest podane. To dane przykładowe, nie oferta.",
+      de: "Die Vergütung ist nicht angegeben. Das sind Beispieldaten, kein Angebot.",
+      ua: "Оплату не вказано. Це демонстраційні дані, а не пропозиція."
     },
     requirements: {
       pl: ["Dokładność i gotowość do pracy zespołowej", "Możliwość pracy na zmiany", "Brak wymogu wcześniejszego doświadczenia w tej przykładowej ofercie"],
@@ -50,12 +62,18 @@ window.NK_VACANCIES = [
     example: true,
     category: "machine",
     country: "at",
+    employmentType: "fullTime",
     image: "assets/images/machine.jpg",
     title: { pl: "Operator maszyn", de: "Maschinenbediener", ua: "Оператор машин" },
     description: {
       pl: "Przykładowa oferta dla osoby obsługującej maszyny produkcyjne i pilnującej jakości procesu.",
       de: "Beispielangebot für die Bedienung von Produktionsmaschinen und die Kontrolle des Prozesses.",
       ua: "Приклад вакансії для обслуговування виробничих машин і контролю якості процесу."
+    },
+    salary: {
+      pl: "Wynagrodzenie nie jest podane. To dane przykładowe, nie oferta.",
+      de: "Die Vergütung ist nicht angegeben. Das sind Beispieldaten, kein Angebot.",
+      ua: "Оплату не вказано. Це демонстраційні дані, а не пропозиція."
     },
     requirements: {
       pl: ["Doświadczenie przy maszynach mile widziane", "Gotowość do przestrzegania zasad BHP", "Chęć nauki obsługi konkretnego urządzenia"],
@@ -73,12 +91,18 @@ window.NK_VACANCIES = [
     example: true,
     category: "logistics",
     country: "de",
+    employmentType: "fullTime",
     image: "assets/images/logistics.jpg",
     title: { pl: "Pracownik logistyki", de: "Logistikmitarbeiter", ua: "Працівник логістики" },
     description: {
       pl: "Przykładowa oferta przy załadunku, dokumentach przewozowych i przepływie towaru.",
       de: "Beispielangebot für Verladung, Begleitpapiere und den Warenfluss.",
       ua: "Приклад вакансії на завантаженні, супровідних документах і русі товару."
+    },
+    salary: {
+      pl: "Wynagrodzenie nie jest podane. To dane przykładowe, nie oferta.",
+      de: "Die Vergütung ist nicht angegeben. Das sind Beispieldaten, kein Angebot.",
+      ua: "Оплату не вказано. Це демонстраційні дані, а не пропозиція."
     },
     requirements: {
       pl: ["Dobra organizacja pracy", "Gotowość do pracy fizycznej", "Komunikatywność w zespole"],
@@ -96,12 +120,18 @@ window.NK_VACANCIES = [
     example: true,
     category: "driver",
     country: "be",
+    employmentType: "fullTime",
     image: "assets/images/trucks-yard.jpg",
     title: { pl: "Kierowca", de: "Fahrer", ua: "Водій" },
     description: {
       pl: "Przykładowa oferta dla kierowcy w transporcie towarowym. Wymagane uprawnienia zależą od konkretnej trasy.",
       de: "Beispielangebot für Fahrer im Güterverkehr. Die erforderlichen Berechtigungen hängen von der konkreten Route ab.",
       ua: "Приклад вакансії для водія вантажного транспорту. Потрібні права залежать від конкретного маршруту."
+    },
+    salary: {
+      pl: "Wynagrodzenie nie jest podane. To dane przykładowe, nie oferta.",
+      de: "Die Vergütung ist nicht angegeben. Das sind Beispieldaten, kein Angebot.",
+      ua: "Оплату не вказано. Це демонстраційні дані, а не пропозиція."
     },
     requirements: {
       pl: ["Odpowiednie prawo jazdy — do potwierdzenia przy realnej ofercie", "Odpowiedzialność i punktualność", "Gotowość do pracy w trasie"],
@@ -119,12 +149,18 @@ window.NK_VACANCIES = [
     example: true,
     category: "construction",
     country: "cz",
+    employmentType: "fullTime",
     image: "assets/images/construction.jpg",
     title: { pl: "Pracownik budowlany", de: "Bauarbeiter", ua: "Будівельник" },
     description: {
       pl: "Przykładowa oferta na budowie: prace pomocnicze i współpraca z brygadą.",
       de: "Beispielangebot auf der Baustelle: Hilfsarbeiten und Zusammenarbeit im Team.",
       ua: "Приклад вакансії на будівництві: допоміжні роботи та співпраця з бригадою."
+    },
+    salary: {
+      pl: "Wynagrodzenie nie jest podane. To dane przykładowe, nie oferta.",
+      de: "Die Vergütung ist nicht angegeben. Das sind Beispieldaten, kein Angebot.",
+      ua: "Оплату не вказано. Це демонстраційні дані, а не пропозиція."
     },
     requirements: {
       pl: ["Gotowość do pracy na zewnątrz", "Przestrzeganie zasad bezpieczeństwa", "Doświadczenie budowlane mile widziane"],
@@ -155,4 +191,9 @@ window.NK_CATEGORIES = {
   logistics: { pl: "Logistyka", de: "Logistik", ua: "Логістика" },
   driver: { pl: "Kierowca", de: "Fahrer", ua: "Водій" },
   construction: { pl: "Budowa", de: "Bau", ua: "Будівництво" }
+};
+
+window.NK_EMPLOYMENT_TYPES = {
+  fullTime: { pl: "Pełny etat", de: "Vollzeit", ua: "Повна зайнятість" },
+  shift: { pl: "Praca zmianowa", de: "Schichtarbeit", ua: "Позмінна робота" }
 };

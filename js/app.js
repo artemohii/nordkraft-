@@ -1,10 +1,14 @@
 (function () {
   var LANGS = ["pl", "de", "ua"];
+  var HREFLANG = { pl: "pl", de: "de", ua: "uk" };
   var state = {
     lang: "pl",
     country: "all",
-    category: "all"
+    category: "all",
+    employmentType: "all"
   };
+  var formStarted = Date.now();
+  var lastFocus = null;
 
   function t(key) {
     return (window.NK_I18N[state.lang] && window.NK_I18N[state.lang][key]) || window.NK_I18N.pl[key] || key;
@@ -15,9 +19,35 @@
     return map[state.lang] || map.pl || "";
   }
 
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function pageFile() {
+    var file = location.pathname.split("/").pop();
+    return file || "index.html";
+  }
+
+  function langFromUrl() {
+    var value = new URLSearchParams(location.search).get("lang");
+    return LANGS.indexOf(value) >= 0 ? value : "";
+  }
+
   function readLang() {
+    var fromUrl = langFromUrl();
+    if (fromUrl) return fromUrl;
     var saved = localStorage.getItem("nk-lang");
     return LANGS.indexOf(saved) >= 0 ? saved : "pl";
+  }
+
+  function writeLangUrl(lang) {
+    var url = new URL(location.href);
+    url.searchParams.set("lang", lang);
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
   }
 
   function pageId() {
@@ -43,9 +73,15 @@
       why: "metaWhyDesc",
       how: "metaHowDesc",
       contact: "metaContactDesc",
-      privacy: "metaPrivacyDesc"
+      privacy: "metaPrivacyDesc",
+      notfound: "meta404Desc"
     }[page];
     return { title: title, desc: desc };
+  }
+
+  function setMeta(selector, attr, value) {
+    var node = document.querySelector(selector);
+    if (node && value) node.setAttribute(attr, value);
   }
 
   function applyText() {
@@ -59,12 +95,27 @@
     document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
       el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
     });
+    document.querySelectorAll("[data-i18n-alt]").forEach(function (el) {
+      el.setAttribute("alt", t(el.getAttribute("data-i18n-alt")));
+    });
     var keys = metaKeys();
-    document.title = t(keys.title);
-    var desc = document.querySelector('meta[name="description"]');
-    if (desc && keys.desc) desc.setAttribute("content", t(keys.desc));
-    document.querySelectorAll(".lang button").forEach(function (btn) {
-      btn.setAttribute("aria-pressed", btn.getAttribute("data-lang") === state.lang ? "true" : "false");
+    var title = t(keys.title);
+    var desc = keys.desc ? t(keys.desc) : "";
+    document.title = title;
+    setMeta('meta[name="description"]', "content", desc);
+    setMeta('meta[property="og:title"]', "content", title);
+    setMeta('meta[property="og:description"]', "content", desc);
+    setMeta('meta[name="twitter:title"]', "content", title);
+    setMeta('meta[name="twitter:description"]', "content", desc);
+    setMeta('meta[property="og:locale"]', "content", t("ogLocale"));
+    document.querySelectorAll(".lang a, .lang button").forEach(function (el) {
+      var active = el.getAttribute("data-lang") === state.lang;
+      if (el.tagName === "A") {
+        if (active) el.setAttribute("aria-current", "true");
+        else el.removeAttribute("aria-current");
+      } else {
+        el.setAttribute("aria-pressed", active ? "true" : "false");
+      }
     });
     fillConfig();
     fillPrivacy();
@@ -72,6 +123,19 @@
     renderVacancies();
     fillFormOptions();
     refreshErrors();
+    syncLangLinks();
+  }
+
+  function syncLangLinks() {
+    var file = pageFile();
+    var vacancy = new URLSearchParams(location.search).get("vacancy");
+    document.querySelectorAll(".lang a[data-lang]").forEach(function (link) {
+      var params = new URLSearchParams();
+      params.set("lang", link.getAttribute("data-lang"));
+      if (vacancy) params.set("vacancy", vacancy);
+      link.setAttribute("href", file + "?" + params.toString());
+      link.setAttribute("hreflang", HREFLANG[link.getAttribute("data-lang")] || "pl");
+    });
   }
 
   function fillConfig() {
@@ -104,65 +168,76 @@
   function privacyHtml(lang) {
     var copy = {
       pl: [
-        ["Administrator", "Administratorem danych, które mogą być przekazane w przyszłości przez formularz lub e-mail, jest NORDKRAFT. Adres Warszawa, Polska jest adresem demonstracyjnym."],
-        ["Stan obecny serwisu", "Formularz zgłoszeniowy nie jest połączony z serwerem. Po poprawnym wypełnieniu przeglądarka pokazuje komunikat demonstracyjny. Dane z formularza nie są wysyłane ani zapisywane przez NORDKRAFT w tej wersji strony."],
-        ["Dane przechowywane lokalnie", "Wybór języka może zostać zapisany w pamięci przeglądarki (localStorage), aby zachować ustawienie przy kolejnej wizycie. Tego wpisu nie wysyłamy na serwer."],
-        ["Kontakt e-mail i telefon", "Wiadomość wysłana na kontakt@nordkraft.pl lub połączenie pod numer demonstracyjny zależy od Twojego programu pocztowego lub telefonu. Jeśli skrzynka zostanie uruchomiona, dane z wiadomości będą przetwarzane wyłącznie w celu odpowiedzi na zapytanie."],
-        ["Podstawa i cele", "Po uruchomieniu prawdziwego formularza dane będą potrzebne do obsługi zgłoszenia, kontaktu z kandydatem i dopasowania oferty. Podstawą będzie zgoda oraz działania przed zawarciem umowy."],
+        ["Administrator", "Administratorem danych, które mogą być przekazane przez formularz lub e-mail, jest NORDKRAFT. Nie podano numeru rejestrowego, pełnej nazwy prawnej ani inspektora ochrony danych, więc tych danych tu nie ma. Adres Warszawa, Polska jest adresem demonstracyjnym."],
+        ["Stan obecny serwisu", "Formularz zgłoszeniowy nie jest połączony z serwerem. GitHub Pages nie przyjmuje zgłoszeń. Po poprawnym wypełnieniu przeglądarka pokazuje komunikat, że zgłoszenie nie zostało wysłane. Dane z formularza nie są wysyłane ani zapisywane przez tę stronę."],
+        ["Jakie dane obejmuje formularz", "Formularz pyta o imię i nazwisko, telefon, e-mail, interesującą ofertę, kraj zatrudnienia, preferowany język, wiadomość i zgodę. Te dane zostają w przeglądarce osoby wypełniającej, dopóki formularz nie zostanie podłączony do prawdziwego odbiorcy."],
+        ["Ochrona przed spamem", "Formularz ma ukryte pole przeciw botom i sprawdza, czy zgłoszenie nie zostało wysłane natychmiast po otwarciu strony. Te mechanizmy nie przekazują danych kandydatów."],
+        ["Dane przechowywane lokalnie", "Wybór języka jest zapisany w adresie strony (?lang=) i może zostać zapamiętany w przeglądarce (localStorage). Tego wpisu nie wysyłamy na serwer. Dane z formularza nie są zapisywane w localStorage."],
+        ["Kontakt e-mail i telefon", "Wiadomość wysłana na kontakt@nordkraft.pl zależy od programu pocztowego. Numer +48 XXX XXX XXX jest demonstracyjny. Jeśli skrzynka zostanie uruchomiona, dane z wiadomości będą przetwarzane w celu odpowiedzi i obsługi rekrutacji."],
+        ["Podstawa i cele", "Po podłączeniu prawdziwego formularza dane będą potrzebne do obsługi zgłoszenia, kontaktu z kandydatem i dopasowania oferty. Podstawą będzie zgoda oraz działania przed zawarciem umowy."],
         ["Prawa osoby", "Osoba, której dane dotyczą, ma prawo dostępu, sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia, sprzeciwu oraz cofnięcia zgody, a także skargi do Prezesa UODO."],
-        ["Okres i odbiorcy", "Po uruchomieniu obsługi zgłoszeń dane będą przechowywane tak długo, jak wymaga tego kontakt rekrutacyjny, a następnie usuwane lub archiwizowane zgodnie z przepisami. Odbiorcami mogą być wyłącznie podmioty niezbędne do obsługi zgłoszenia, w tym przyszły pracodawca — po uzgodnieniu z kandydatem."],
-        ["Zmiany", "Ta polityka opisuje wersję demonstracyjną serwisu. Przed podłączeniem formularza treść zostanie uzupełniona o rzeczywiste dane administratora i procesora."]
+        ["Okres i odbiorcy", "Po uruchomieniu obsługi zgłoszeń dane będą przechowywane tak długo, jak wymaga tego kontakt rekrutacyjny, a następnie usuwane. Odbiorcą może być przyszły pracodawca wyłącznie po uzgodnieniu z kandydatem."],
+        ["Zmiany", "Przed podłączeniem formularza trzeba uzupełnić rzeczywiste dane administratora. Nie wymyślamy tu brakujących danych rejestrowych."]
       ],
       de: [
-        ["Verantwortlicher", "Verantwortlich für Daten, die künftig über das Formular oder per E-Mail übermittelt werden können, ist NORDKRAFT. Die Adresse Warschau, Polen ist eine Demonstrationsadresse."],
-        ["Aktueller Stand der Website", "Das Bewerbungsformular ist nicht mit einem Server verbunden. Nach korrektem Ausfüllen zeigt der Browser einen Demo-Hinweis. Formulardaten werden in dieser Version weder gesendet noch von NORDKRAFT gespeichert."],
-        ["Lokal gespeicherte Daten", "Die Sprachwahl kann im Browser (localStorage) gespeichert werden, damit die Einstellung beim nächsten Besuch erhalten bleibt. Dieser Eintrag wird nicht an einen Server gesendet."],
-        ["E-Mail und Telefon", "Eine Nachricht an kontakt@nordkraft.pl oder ein Anruf unter der Platzhalternummer hängt von Ihrem Mailprogramm oder Telefon ab. Wenn das Postfach in Betrieb geht, werden Nachrichtendaten nur zur Beantwortung der Anfrage verarbeitet."],
+        ["Verantwortlicher", "Verantwortlich für Daten, die über das Formular oder per E-Mail übermittelt werden können, ist NORDKRAFT. Eine Registernummer, ein vollständiger Rechtsname und ein Datenschutzbeauftragter wurden nicht angegeben und stehen deshalb nicht auf dieser Seite. Die Adresse Warschau, Polen ist eine Demonstrationsadresse."],
+        ["Aktueller Stand der Website", "Das Bewerbungsformular ist nicht mit einem Server verbunden. GitHub Pages nimmt keine Formularsendungen an. Nach korrektem Ausfüllen zeigt der Browser, dass die Anfrage nicht gesendet wurde. Formulardaten werden von dieser Website weder gesendet noch gespeichert."],
+        ["Welche Daten das Formular abfragt", "Das Formular fragt nach Name, Telefon, E-Mail, gewünschter Stelle, Einsatzland, bevorzugter Sprache, Nachricht und Einwilligung. Diese Daten bleiben im Browser der ausfüllenden Person, solange das Formular nicht an einen echten Empfänger angebunden ist."],
+        ["Spamschutz", "Das Formular hat ein verborgenes Feld gegen Bots und prüft, ob die Anfrage nicht sofort nach dem Öffnen abgeschickt wurde. Diese Prüfung übermittelt keine Kandidatendaten."],
+        ["Lokal gespeicherte Daten", "Die Sprachwahl steht in der Adresse (?lang=) und kann im Browser (localStorage) gespeichert werden. Dieser Eintrag wird nicht an einen Server gesendet. Formulardaten werden nicht in localStorage gespeichert."],
+        ["E-Mail und Telefon", "Eine Nachricht an kontakt@nordkraft.pl hängt vom Mailprogramm ab. Die Nummer +48 XXX XXX XXX ist ein Platzhalter. Wenn das Postfach in Betrieb geht, werden Nachrichtendaten zur Antwort und zur Recruiting-Bearbeitung verwendet."],
         ["Rechtsgrundlage und Zwecke", "Nach dem Anschluss eines echten Formulars werden Daten zur Bearbeitung der Anfrage, zum Kontakt mit dem Kandidaten und zur Passung einer Stelle benötigt. Grundlage sind die Einwilligung und vorvertragliche Maßnahmen."],
         ["Rechte der betroffenen Person", "Betroffene Personen haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit, Widerspruch und Widerruf der Einwilligung sowie auf Beschwerde bei einer Aufsichtsbehörde."],
-        ["Dauer und Empfänger", "Nach dem Start der Bearbeitung werden Daten so lange gespeichert, wie es der Recruiting-Kontakt erfordert, und danach gelöscht oder nach den Vorschriften archiviert. Empfänger können nur Stellen sein, die für die Bearbeitung nötig sind, einschließlich eines künftigen Arbeitgebers — nach Abstimmung mit dem Kandidaten."],
-        ["Änderungen", "Diese Erklärung beschreibt die Demoversion der Website. Vor dem Anschluss des Formulars wird der Text um die tatsächlichen Angaben zu Verantwortlichem und Auftragsverarbeiter ergänzt."]
+        ["Dauer und Empfänger", "Nach dem Start der Bearbeitung werden Daten so lange gespeichert, wie es der Recruiting-Kontakt erfordert, und danach gelöscht. Ein künftiger Arbeitgeber kann Empfänger sein, jedoch nur nach Abstimmung mit dem Kandidaten."],
+        ["Änderungen", "Vor dem Anschluss des Formulars müssen die tatsächlichen Angaben zum Verantwortlichen ergänzt werden. Fehlende Registerdaten werden hier nicht erfunden."]
       ],
       ua: [
-        ["Володілець", "Володільцем даних, які в майбутньому можуть бути передані через форму або електронну пошту, є NORDKRAFT. Адреса Варшава, Польща є демонстраційною."],
-        ["Поточний стан сайту", "Форма заявки не підключена до сервера. Після коректного заповнення браузер показує демонстраційне повідомлення. Дані форми в цій версії не надсилаються і не зберігаються NORDKRAFT."],
-        ["Локально збережені дані", "Вибір мови може зберігатися в браузері (localStorage), щоб налаштування збереглося під час наступного візиту. Цей запис не надсилається на сервер."],
-        ["Електронна пошта і телефон", "Лист на kontakt@nordkraft.pl або дзвінок на демонстраційний номер залежить від вашої поштової програми чи телефона. Якщо скриньку буде запущено, дані листа оброблятимуться лише для відповіді на запит."],
+        ["Володілець", "Володільцем даних, які можуть бути передані через форму або електронну пошту, є NORDKRAFT. Реєстраційний номер, повна юридична назва та інспектор із захисту даних не були надані, тому їх тут немає. Адреса Варшава, Польща є демонстраційною."],
+        ["Поточний стан сайту", "Форма заявки не підключена до сервера. GitHub Pages не приймає дані форми. Після коректного заповнення браузер показує, що заявку не надіслано. Дані форми цей сайт не надсилає і не зберігає."],
+        ["Які дані запитує форма", "Форма запитує ім’я та прізвище, телефон, електронну пошту, вакансію, країну працевлаштування, бажану мову, повідомлення і згоду. Ці дані залишаються в браузері людини, яка заповнює форму, доки форму не підключать до справжнього отримувача."],
+        ["Захист від спаму", "Форма має приховане поле проти ботів і перевіряє, що заявку не надіслано одразу після відкриття сторінки. Ця перевірка не передає дані кандидатів."],
+        ["Локально збережені дані", "Вибір мови є в адресі сторінки (?lang=) і може зберігатися в браузері (localStorage). Цей запис не надсилається на сервер. Дані форми не зберігаються в localStorage."],
+        ["Електронна пошта і телефон", "Лист на kontakt@nordkraft.pl залежить від поштової програми. Номер +48 XXX XXX XXX є демонстраційним. Якщо скриньку буде запущено, дані листа використовуватимуться для відповіді та опрацювання звернення."],
         ["Підстава і цілі", "Після підключення справжньої форми дані будуть потрібні для опрацювання заявки, контакту з кандидатом і підбору пропозиції. Підставою будуть згода та дії перед укладенням договору."],
         ["Права особи", "Особа, якої стосуються дані, має право на доступ, виправлення, видалення, обмеження обробки, перенесення, заперечення, відкликання згоди та скаргу до наглядового органу."],
-        ["Строк і одержувачі", "Після запуску опрацювання заявок дані зберігатимуться стільки, скільки потрібно для рекрутингового контакту, а потім видалятимуться або архівуватимуться згідно з правилами. Одержувачами можуть бути лише суб’єкти, необхідні для опрацювання заявки, зокрема майбутній роботодавець — після узгодження з кандидатом."],
-        ["Зміни", "Ця політика описує демонстраційну версію сайту. Перед підключенням форми текст буде доповнено справжніми даними володільця та обробника."]
+        ["Строк і одержувачі", "Після запуску опрацювання заявок дані зберігатимуться стільки, скільки потрібно для рекрутингового контакту, а потім видалятимуться. Майбутній роботодавець може бути одержувачем лише після узгодження з кандидатом."],
+        ["Зміни", "Перед підключенням форми потрібно додати справжні дані володільця. Відсутні реєстраційні дані тут не вигадуються."]
       ]
     };
     return (copy[lang] || copy.pl).map(function (pair) {
-      return "<h2>" + pair[0] + "</h2><p>" + pair[1] + "</p>";
+      return "<h2>" + escapeHtml(pair[0]) + "</h2><p>" + escapeHtml(pair[1]) + "</p>";
     }).join("");
   }
 
   function renderFilters() {
     var country = document.getElementById("filter-country");
     var category = document.getElementById("filter-category");
+    var type = document.getElementById("filter-type");
     if (!country || !category) return;
-    var countries = usedValues("country");
-    var categories = usedValues("category");
-    country.innerHTML = optionHtml("all", t("filterAll")) + countries.map(function (id) {
+    country.innerHTML = optionHtml("all", t("filterAll")) + usedValues("country").map(function (id) {
       return optionHtml(id, loc(window.NK_COUNTRIES[id]));
     }).join("");
-    category.innerHTML = optionHtml("all", t("filterAll")) + categories.map(function (id) {
+    category.innerHTML = optionHtml("all", t("filterAll")) + usedValues("category").map(function (id) {
       return optionHtml(id, loc(window.NK_CATEGORIES[id]));
     }).join("");
     country.value = state.country;
     category.value = state.category;
+    if (type) {
+      type.innerHTML = optionHtml("all", t("filterAll")) + usedValues("employmentType").map(function (id) {
+        return optionHtml(id, loc(window.NK_EMPLOYMENT_TYPES[id]));
+      }).join("");
+      type.value = state.employmentType;
+    }
   }
 
   function optionHtml(value, label) {
-    return '<option value="' + value + '">' + label + "</option>";
+    return '<option value="' + escapeHtml(value) + '">' + escapeHtml(label) + "</option>";
   }
 
   function usedValues(key) {
     var seen = [];
     window.NK_VACANCIES.forEach(function (job) {
-      if (seen.indexOf(job[key]) < 0) seen.push(job[key]);
+      if (job[key] && seen.indexOf(job[key]) < 0) seen.push(job[key]);
     });
     return seen;
   }
@@ -171,24 +246,36 @@
     return window.NK_VACANCIES.filter(function (job) {
       var countryOk = state.country === "all" || job.country === state.country;
       var catOk = state.category === "all" || job.category === state.category;
-      return countryOk && catOk;
+      var typeOk = state.employmentType === "all" || job.employmentType === state.employmentType;
+      return countryOk && catOk && typeOk;
     });
   }
 
+  function exampleBadge(job) {
+    return job.example ? '<span class="badge">' + escapeHtml(t("exampleBadge")) + "</span>" : "";
+  }
+
   function cardHtml(job) {
+    var reqs = (job.requirements && (job.requirements[state.lang] || job.requirements.pl)) || [];
     return (
       '<article class="vacancy">' +
-        '<img src="' + job.image + '" alt="">' +
+        '<img src="' + escapeHtml(job.image) + '" alt="' + escapeHtml(loc(job.title)) + '" width="1400" height="934" loading="lazy" decoding="async">' +
         '<div class="vacancy-body">' +
           '<div class="vacancy-meta">' +
-            '<span class="badge">' + t("exampleBadge") + "</span>" +
-            '<span class="badge">' + loc(window.NK_COUNTRIES[job.country]) + "</span>" +
-            '<span class="badge">' + loc(window.NK_CATEGORIES[job.category]) + "</span>" +
+            exampleBadge(job) +
+            '<span class="badge">' + escapeHtml(loc(window.NK_COUNTRIES[job.country])) + "</span>" +
+            '<span class="badge">' + escapeHtml(loc(window.NK_CATEGORIES[job.category])) + "</span>" +
+            '<span class="badge">' + escapeHtml(loc(window.NK_EMPLOYMENT_TYPES[job.employmentType])) + "</span>" +
           "</div>" +
-          "<h3>" + loc(job.title) + "</h3>" +
-          "<p>" + loc(job.description) + "</p>" +
-          '<button class="btn btn-outline" type="button" data-open="' + job.id + '">' + t("details") + "</button>" +
-          '<a class="btn btn-primary" href="contact.html?vacancy=' + encodeURIComponent(job.id) + '">' + t("apply") + "</a>" +
+          "<h3>" + escapeHtml(loc(job.title)) + "</h3>" +
+          "<p>" + escapeHtml(loc(job.description)) + "</p>" +
+          '<ul class="vacancy-facts">' +
+            "<li><strong>" + escapeHtml(t("salaryLabel")) + ":</strong> " + escapeHtml(loc(job.salary)) + "</li>" +
+            "<li><strong>" + escapeHtml(t("employmentLabel")) + ":</strong> " + escapeHtml(loc(window.NK_EMPLOYMENT_TYPES[job.employmentType])) + "</li>" +
+            "<li><strong>" + escapeHtml(t("requirements")) + ":</strong> " + escapeHtml(reqs[0] || "") + "</li>" +
+          "</ul>" +
+          '<button class="btn btn-outline" type="button" data-open="' + escapeHtml(job.id) + '">' + escapeHtml(t("details")) + "</button>" +
+          '<a class="btn btn-primary" href="contact.html?vacancy=' + encodeURIComponent(job.id) + "&lang=" + encodeURIComponent(state.lang) + '">' + escapeHtml(t("apply")) + "</a>" +
         "</div>" +
       "</article>"
     );
@@ -202,34 +289,47 @@
     }
     if (full) {
       var jobs = filteredJobs();
-      full.innerHTML = jobs.length ? jobs.map(cardHtml).join("") : '<p class="notice">' + t("noResults") + "</p>";
+      full.innerHTML = jobs.length ? jobs.map(cardHtml).join("") : '<p class="notice">' + escapeHtml(t("noResults")) + "</p>";
     }
+  }
+
+  function focusable(root) {
+    return Array.prototype.slice.call(root.querySelectorAll('a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'));
   }
 
   function openModal(id) {
     var job = window.NK_VACANCIES.find(function (item) { return item.id === id; });
     var modal = document.getElementById("vacancy-modal");
     if (!job || !modal) return;
+    lastFocus = document.activeElement;
+    var reqs = (job.requirements && (job.requirements[state.lang] || job.requirements.pl)) || [];
     document.getElementById("modal-title").textContent = loc(job.title);
     document.getElementById("modal-body").innerHTML =
-      '<p><span class="badge">' + t("exampleBadge") + "</span></p>" +
-      "<p>" + loc(job.description) + "</p>" +
-      "<p><strong>" + loc(window.NK_COUNTRIES[job.country]) + "</strong> · " + loc(window.NK_CATEGORIES[job.category]) + "</p>" +
-      "<h3>" + t("requirements") + "</h3><ul>" + locList(job.requirements) + "</ul>" +
-      "<h3>" + t("conditions") + "</h3><ul>" + locList(job.conditions) + "</ul>" +
-      '<p><a class="btn btn-primary" href="contact.html?vacancy=' + encodeURIComponent(job.id) + '">' + t("apply") + "</a></p>";
+      "<p>" + exampleBadge(job) + "</p>" +
+      "<p>" + escapeHtml(loc(job.description)) + "</p>" +
+      "<p><strong>" + escapeHtml(loc(window.NK_COUNTRIES[job.country])) + "</strong> · " +
+        escapeHtml(loc(window.NK_CATEGORIES[job.category])) + " · " +
+        escapeHtml(loc(window.NK_EMPLOYMENT_TYPES[job.employmentType])) + "</p>" +
+      "<p><strong>" + escapeHtml(t("salaryLabel")) + ":</strong> " + escapeHtml(loc(job.salary)) + "</p>" +
+      "<h3>" + escapeHtml(t("requirements")) + "</h3><ul>" + reqs.map(function (item) {
+        return "<li>" + escapeHtml(item) + "</li>";
+      }).join("") + "</ul>" +
+      "<h3>" + escapeHtml(t("conditions")) + "</h3><ul>" + locList(job.conditions) + "</ul>" +
+      '<p><a class="btn btn-primary" href="contact.html?vacancy=' + encodeURIComponent(job.id) + "&lang=" + encodeURIComponent(state.lang) + '">' + escapeHtml(t("apply")) + "</a></p>";
     modal.hidden = false;
     document.getElementById("modal-close").focus();
   }
 
   function locList(map) {
     var items = (map && (map[state.lang] || map.pl)) || [];
-    return items.map(function (item) { return "<li>" + item + "</li>"; }).join("");
+    return items.map(function (item) { return "<li>" + escapeHtml(item) + "</li>"; }).join("");
   }
 
   function closeModal() {
     var modal = document.getElementById("vacancy-modal");
-    if (modal) modal.hidden = true;
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
   function fillFormOptions() {
@@ -241,7 +341,8 @@
     var selectedCountry = country.value || "";
     var selectedLang = lang.value || state.lang;
     vacancy.innerHTML = window.NK_VACANCIES.map(function (job) {
-      return optionHtml(job.id, loc(job.title) + " — " + t("exampleBadge"));
+      var label = loc(job.title) + (job.example ? " — " + t("exampleBadge") : "");
+      return optionHtml(job.id, label);
     }).join("") + optionHtml("other", t("vacancyOther"));
     country.innerHTML = Object.keys(window.NK_COUNTRIES).map(function (id) {
       return optionHtml(id, loc(window.NK_COUNTRIES[id]));
@@ -285,20 +386,97 @@
     return ok;
   }
 
+  function showNotice(message) {
+    var notice = document.getElementById("form-notice");
+    if (!notice) return;
+    notice.hidden = false;
+    notice.textContent = message;
+    notice.focus();
+  }
+
   function refreshErrors() {
     var form = document.getElementById("apply-form");
     if (!form || !form.dataset.tried) return;
     validateForm();
     var notice = document.getElementById("form-notice");
-    if (notice && !notice.hidden) notice.textContent = t("demoSubmit");
+    if (notice && !notice.hidden && notice.dataset.kind === "demo") notice.textContent = t("demoSubmit");
+  }
+
+  function formPayload() {
+    return {
+      name: document.getElementById("field-name").value.trim(),
+      phone: document.getElementById("field-phone").value.trim(),
+      email: document.getElementById("field-email").value.trim(),
+      vacancy: document.getElementById("field-vacancy").value,
+      country: document.getElementById("field-country").value,
+      language: document.getElementById("field-lang").value,
+      message: document.getElementById("field-message").value.trim(),
+      consent: true
+    };
+  }
+
+  function submitForm(form) {
+    var notice = document.getElementById("form-notice");
+    var honeypot = document.getElementById("field-website");
+    form.dataset.tried = "1";
+    if (honeypot && honeypot.value.trim()) {
+      if (notice) notice.dataset.kind = "spam";
+      showNotice(t("errSpam"));
+      return;
+    }
+    if (!validateForm()) {
+      if (notice) {
+        notice.hidden = true;
+        notice.dataset.kind = "";
+      }
+      var firstInvalid = form.querySelector('[aria-invalid="true"]');
+      if (firstInvalid) firstInvalid.focus();
+      return;
+    }
+    var minMs = (window.NK_CONFIG.formMinSeconds || 3) * 1000;
+    if (Date.now() - formStarted < minMs) {
+      if (notice) notice.dataset.kind = "spam";
+      showNotice(t("errTooFast"));
+      return;
+    }
+    var endpoint = (window.NK_CONFIG.formEndpoint || "").trim();
+    if (!endpoint) {
+      if (notice) notice.dataset.kind = "demo";
+      showNotice(t("demoSubmit"));
+      return;
+    }
+    if (notice) notice.dataset.kind = "pending";
+    showNotice(t("formSending"));
+    fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(formPayload())
+    }).then(function (response) {
+      if (!response.ok) throw new Error("send-failed");
+      if (notice) notice.dataset.kind = "sent";
+      showNotice(t("formSent"));
+      form.reset();
+      fillFormOptions();
+      formStarted = Date.now();
+    }).catch(function () {
+      if (notice) notice.dataset.kind = "failed";
+      showNotice(t("formSendFailed"));
+    });
+  }
+
+  function setLang(lang) {
+    if (LANGS.indexOf(lang) < 0) return;
+    state.lang = lang;
+    localStorage.setItem("nk-lang", lang);
+    writeLangUrl(lang);
+    applyText();
   }
 
   function bind() {
-    document.querySelectorAll(".lang button").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        state.lang = btn.getAttribute("data-lang");
-        localStorage.setItem("nk-lang", state.lang);
-        applyText();
+    document.querySelectorAll(".lang a, .lang button").forEach(function (el) {
+      el.addEventListener("click", function (event) {
+        event.preventDefault();
+        setLang(el.getAttribute("data-lang"));
       });
     });
     var toggle = document.querySelector(".menu-toggle");
@@ -317,6 +495,7 @@
     }
     var country = document.getElementById("filter-country");
     var category = document.getElementById("filter-category");
+    var type = document.getElementById("filter-type");
     if (country) country.addEventListener("change", function () {
       state.country = country.value;
       renderVacancies();
@@ -325,10 +504,15 @@
       state.category = category.value;
       renderVacancies();
     });
+    if (type) type.addEventListener("change", function () {
+      state.employmentType = type.value;
+      renderVacancies();
+    });
     var reset = document.getElementById("filter-reset");
     if (reset) reset.addEventListener("click", function () {
       state.country = "all";
       state.category = "all";
+      state.employmentType = "all";
       renderFilters();
       renderVacancies();
     });
@@ -338,7 +522,20 @@
       if (event.target.id === "modal-close" || event.target.id === "vacancy-modal") closeModal();
     });
     document.addEventListener("keydown", function (event) {
+      var modal = document.getElementById("vacancy-modal");
       if (event.key === "Escape") closeModal();
+      if (!modal || modal.hidden || event.key !== "Tab") return;
+      var items = focusable(modal);
+      if (!items.length) return;
+      var first = items[0];
+      var last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     });
     var wa = document.getElementById("whatsapp-btn");
     if (wa) wa.addEventListener("click", function () {
@@ -350,22 +547,27 @@
     });
     var form = document.getElementById("apply-form");
     if (form) {
+      formStarted = Date.now();
       form.addEventListener("submit", function (event) {
         event.preventDefault();
-        form.dataset.tried = "1";
-        var notice = document.getElementById("form-notice");
-        if (validateForm()) {
-          notice.hidden = false;
-          notice.textContent = t("demoSubmit");
-          notice.focus();
-        } else if (notice) {
-          notice.hidden = true;
-        }
+        submitForm(form);
+      });
+    }
+    var skip = document.querySelector("a.skip");
+    if (skip) {
+      skip.addEventListener("click", function (event) {
+        var main = document.getElementById("main");
+        if (!main) return;
+        event.preventDefault();
+        main.setAttribute("tabindex", "-1");
+        main.focus();
       });
     }
   }
 
   state.lang = readLang();
+  if (langFromUrl()) localStorage.setItem("nk-lang", state.lang);
   bind();
   applyText();
+  if (!langFromUrl()) writeLangUrl(state.lang);
 })();

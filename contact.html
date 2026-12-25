@@ -16,7 +16,27 @@
   </script>
   <title>Kontakt | NORDKRAFT</title>
   <meta name="description" content="Skontaktuj się z NORDKRAFT. Formularz jest wersją demonstracyjną i nie wysyła jeszcze zgłoszeń.">
+  <link rel="canonical" href="https://artemohii.github.io/nordkraft-/contact.html">
+  <link rel="alternate" hreflang="pl" href="https://artemohii.github.io/nordkraft-/contact.html?lang=pl">
+  <link rel="alternate" hreflang="de" href="https://artemohii.github.io/nordkraft-/contact.html?lang=de">
+  <link rel="alternate" hreflang="uk" href="https://artemohii.github.io/nordkraft-/contact.html?lang=ua">
+  <link rel="alternate" hreflang="x-default" href="https://artemohii.github.io/nordkraft-/contact.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NORDKRAFT">
+  <meta property="og:title" content="Kontakt | NORDKRAFT">
+  <meta property="og:description" content="Skontaktuj się z NORDKRAFT. Formularz jest wersją demonstracyjną i nie wysyła jeszcze zgłoszeń.">
+  <meta property="og:url" content="https://artemohii.github.io/nordkraft-/contact.html">
+  <meta property="og:image" content="https://artemohii.github.io/nordkraft-/assets/images/factory-hall.jpg">
+  <meta property="og:locale" content="pl_PL">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:locale:alternate" content="uk_UA">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Kontakt | NORDKRAFT">
+  <meta name="twitter:description" content="Skontaktuj się z NORDKRAFT. Formularz jest wersją demonstracyjną i nie wysyła jeszcze zgłoszeń.">
+  <meta name="twitter:image" content="https://artemohii.github.io/nordkraft-/assets/images/factory-hall.jpg">
+  <meta name="robots" content="index,follow">
   <link rel="icon" href="assets/logo/nordkraft-logo.jpg">
+  <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="contact">
@@ -25,7 +45,7 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="index.html">
-        <img src="assets/logo/nordkraft-logo.jpg" alt="NORDKRAFT Recruiting">
+        <img src="assets/logo/nordkraft-logo.jpg" alt="NORDKRAFT Recruiting" width="480" height="320">
       </a>
       <div class="nav-panel" id="site-nav">
         <nav class="nav" aria-label="Główne" data-i18n-aria="navMain">
@@ -37,13 +57,11 @@
           <a href="contact.html" data-i18n="navContact" aria-current="page">Kontakt</a>
           <a href="privacy.html" data-i18n="footerPrivacy">Polityka prywatności</a>
         </nav>
-        
-        
       </div>
       <div class="lang" role="group" data-i18n-aria="langLabel" aria-label="Język">
-          <button type="button" data-lang="pl" aria-pressed="true">PL</button>
-          <button type="button" data-lang="de" aria-pressed="false">DE</button>
-          <button type="button" data-lang="ua" aria-pressed="false">UA</button>
+          <a href="contact.html?lang=pl" data-lang="pl" hreflang="pl" aria-current="true">PL</a>
+          <a href="contact.html?lang=de" data-lang="de" hreflang="de">DE</a>
+          <a href="contact.html?lang=ua" data-lang="ua" hreflang="uk">UA</a>
         </div>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-i18n-aria="menu" aria-label="Menu">
         <span aria-hidden="true"></span>
@@ -61,43 +79,48 @@
     </section>
     <section class="section">
       <div class="wrap split">
-        <form class="form-card" id="apply-form" novalidate >
+        <form class="form-card" id="apply-form" novalidate>
           <h2 data-i18n="formTitle">Formularz zgłoszeniowy</h2>
           <p data-i18n="formLead">Wypełnij pola. Walidacja działa w przeglądarce. Formularz nie jest jeszcze połączony z serwerem.</p>
-          <div class="notice" id="form-notice" hidden tabindex="-1"></div>
+          <div class="notice" id="form-notice" hidden tabindex="-1" role="status" aria-live="polite"></div>
+          <div class="hp" aria-hidden="true">
+            <label>Company website
+              <input id="field-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </label>
+          </div>
           <div class="form-grid">
             <label class="full"><span data-i18n="name">Imię i nazwisko</span>
-              <input id="field-name" name="name" autocomplete="name" required>
+              <input id="field-name" aria-describedby="field-name-error" name="name" autocomplete="name" required>
               <span class="field-error" id="field-name-error"></span>
             </label>
             <label><span data-i18n="phone">Telefon</span>
-              <input id="field-phone" name="phone" type="tel" autocomplete="tel" required>
+              <input id="field-phone" aria-describedby="field-phone-error" name="phone" type="tel" autocomplete="tel" required>
               <span class="field-error" id="field-phone-error"></span>
             </label>
             <label><span data-i18n="email">E-mail</span>
-              <input id="field-email" name="email" type="email" autocomplete="email" required>
+              <input id="field-email" aria-describedby="field-email-error" name="email" type="email" autocomplete="email" required>
               <span class="field-error" id="field-email-error"></span>
             </label>
             <label><span data-i18n="vacancy">Interesująca oferta</span>
-              <select id="field-vacancy" name="vacancy" required></select>
+              <select id="field-vacancy" aria-describedby="field-vacancy-error" name="vacancy" required></select>
               <span class="field-error" id="field-vacancy-error"></span>
             </label>
             <label><span data-i18n="country">Kraj zatrudnienia</span>
-              <select id="field-country" name="country" required></select>
+              <select id="field-country" aria-describedby="field-country-error" name="country" required></select>
               <span class="field-error" id="field-country-error"></span>
             </label>
             <label class="full"><span data-i18n="preferredLang">Preferowany język</span>
-              <select id="field-lang" name="lang" required></select>
+              <select id="field-lang" aria-describedby="field-lang-error" name="lang" required></select>
               <span class="field-error" id="field-lang-error"></span>
             </label>
             <label class="full"><span data-i18n="message">Wiadomość</span>
-              <textarea id="field-message" name="message" required></textarea>
+              <textarea id="field-message" aria-describedby="field-message-error" name="message" required></textarea>
               <span class="field-error" id="field-message-error"></span>
             </label>
             <div class="full">
               <label class="check">
-                <input id="field-consent" name="consent" type="checkbox" required>
-                <span data-i18n="consent">Wyrażam zgodę na przetwarzanie danych osobowych zgodnie z polityką prywatności</span>
+                <input id="field-consent" name="consent" type="checkbox" required aria-describedby="field-consent-error">
+                <span data-i18n="consent">Wyrażam zgodę na przetwarzanie danych osobowych zgodnie z</span>
               </label>
               <p class="consent-link"><a href="privacy.html" data-i18n="privacyLink">polityką prywatności</a> <span data-i18n="consentEnd">(RODO / GDPR).</span></p>
               <span class="field-error" id="field-consent-error"></span>
@@ -133,7 +156,7 @@
     <div class="wrap footer-grid">
       <div>
         <a class="footer-logo" href="index.html">
-          <img src="assets/logo/nordkraft-logo.jpg" alt="NORDKRAFT Recruiting">
+          <img src="assets/logo/nordkraft-logo.jpg" alt="NORDKRAFT Recruiting" width="480" height="320">
         </a>
         <p data-i18n="footerBlurb">NORDKRAFT pomaga znaleźć pracę w Niemczech i Europie. Wspieramy kandydatów na każdym etapie rekrutacji.</p>
         <p data-i18n="photoNote">Zdjęcia przedstawiają pracę w magazynie, produkcji, logistyce i budownictwie. Nie są zdjęciami biura NORDKRAFT.</p>
@@ -156,10 +179,10 @@
         <h2 data-i18n="footerLegal">Informacje</h2>
         <p><a href="privacy.html" data-i18n="footerPrivacy">Polityka prywatności</a></p>
         <p><a href="privacy.html" data-i18n="footerRodo">RODO / GDPR</a></p>
-        <div class="lang" role="group" data-i18n-aria="langLabel" aria-label="Język" style="margin-top:12px">
-          <button type="button" data-lang="pl" aria-pressed="true">PL</button>
-          <button type="button" data-lang="de" aria-pressed="false">DE</button>
-          <button type="button" data-lang="ua" aria-pressed="false">UA</button>
+        <div class="lang" style="margin-top:12px" role="group" data-i18n-aria="langLabel" aria-label="Język">
+          <a href="contact.html?lang=pl" data-lang="pl" hreflang="pl" aria-current="true">PL</a>
+          <a href="contact.html?lang=de" data-lang="de" hreflang="de">DE</a>
+          <a href="contact.html?lang=ua" data-lang="ua" hreflang="uk">UA</a>
         </div>
       </div>
     </div>
@@ -168,9 +191,9 @@
       <a href="privacy.html" data-i18n="footerPrivacy">Polityka prywatności</a>
     </div>
   </footer>
-  <script src="js/config.js"></script>
-  <script src="js/vacancies-data.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/vacancies-data.js" defer></script>
+  <script src="js/i18n.js" defer></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>
